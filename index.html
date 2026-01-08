@@ -1,55 +1,99 @@
-<script>
-let timerId = null;
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Countdown</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont;
+      text-align: center;
+      margin-top: 50px;
+    }
+    input, button {
+      font-size: 16px;
+      margin: 5px;
+    }
+    #display {
+      font-size: 32px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
 
-function startCountdown() {
-  const secInput = document.getElementById("sec").value;
-  const dayInput = document.getElementById("day").value;
+  <h2>Countdown</h2>
 
-  let totalSec = 0;
+  <div>
+    秒数：
+    <input id="sec" type="number" placeholder="例: 100000">
+  </div>
 
-  if (secInput) totalSec += Number(secInput);
-  if (dayInput) {
-    const now = new Date();
-    const target = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() + Number(dayInput),
-      0, 0, 0
-    );
-    totalSec += Math.floor((target - now) / 1000);
-  }
+  <div>
+    何日後の0時：
+    <input id="day" type="number" placeholder="例: 10">
+  </div>
 
-  if (totalSec <= 0) return;
+  <button onclick="startCountdown()">START</button>
 
-  const endTime = Date.now() + totalSec * 1000;
-  localStorage.setItem("countdownEnd", endTime);
+  <div id="display">---</div>
 
-  runCountdown();
-}
+  <script>
+    let timerId = null;
 
-function runCountdown() {
-  if (timerId) clearInterval(timerId);
+    function startCountdown() {
+      const secInput = document.getElementById("sec").value;
+      const dayInput = document.getElementById("day").value;
 
-  timerId = setInterval(() => {
-    const endTime = localStorage.getItem("countdownEnd");
-    if (!endTime) return;
+      let totalSec = 0;
 
-    const remaining = Math.floor((endTime - Date.now()) / 1000);
+      if (secInput) totalSec += Number(secInput);
+      if (dayInput) {
+        const now = new Date();
+        const target = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate() + Number(dayInput),
+          0, 0, 0
+        );
+        totalSec += Math.floor((target - now) / 1000);
+      }
 
-    if (remaining <= 0) {
-      document.getElementById("display").textContent = "0";
-      localStorage.removeItem("countdownEnd");
-      clearInterval(timerId);
-      return;
+      if (totalSec <= 0) return;
+
+      const endTime = Date.now() + totalSec * 1000;
+      localStorage.setItem("countdownEnd", endTime);
+
+      runCountdown();
     }
 
-    document.getElementById("display").textContent = remaining.toLocaleString();
-  }, 1000);
-}
+    function runCountdown() {
+      if (timerId) clearInterval(timerId);
 
-window.onload = () => {
-  if (localStorage.getItem("countdownEnd")) {
-    runCountdown();
-  }
-};
-</script>
+      timerId = setInterval(() => {
+        const endTime = localStorage.getItem("countdownEnd");
+        if (!endTime) return;
+
+        const remaining = Math.floor((endTime - Date.now()) / 1000);
+
+        if (remaining <= 0) {
+          document.getElementById("display").textContent = "0";
+          localStorage.removeItem("countdownEnd");
+          clearInterval(timerId);
+          return;
+        }
+
+        document.getElementById("display").textContent =
+          remaining.toLocaleString();
+      }, 1000);
+    }
+
+    window.onload = () => {
+      if (localStorage.getItem("countdownEnd")) {
+        runCountdown();
+      }
+    };
+  </script>
+
+</body>
+</html>
